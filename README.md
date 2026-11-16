@@ -50,6 +50,10 @@
 ├── models/                  артефакты модели (model.joblib создаётся train.py), model_meta.json
 ├── reports/                 метрики, журнал экспериментов, графики, скриншоты
 ├── tests/                   модульные тесты и тесты API (pytest)
+├── docs/note/               исходники пояснительной записки и сборщик .docx (make.sh)
+├── docs/diagrams/           диаграммы (развёртывание, пайплайн, варианты использования)
+├── docs/graphics/           графический материал (листы А4 с основной надписью)
+├── docs/presentation/       сборщик презентации (.pptx)
 ├── Dockerfile, docker-compose.yml
 └── .github/workflows/ci.yml CI: тесты + сборка и проверка Docker-образа
 ```
