@@ -48,15 +48,16 @@ with st.sidebar:
 tab_one, tab_batch = st.tabs(["Одно сообщение", "Пакет сообщений"])
 
 EXAMPLES = [
-    "Поставил всю зарплату на ставки в БК и всё проиграл, как отыграться?",
-    "Подскажите, какой травматический пистолет лучше взять для самообороны?",
-    "Верите ли вы в Бога? Хожу в церковь каждое воскресенье и молюсь",
-    "Ребята, кто знает, как настроить сервер для своего сайта?",
+    "Как в pandas сгруппировать DataFrame по столбцу и посчитать среднее значение?",
+    "Почему при нажатии на кнопку не срабатывает обработчик onclick? Использую addEventListener",
+    "Как написать запрос SELECT с JOIN двух таблиц и сортировкой по дате?",
+    "После обновления Ubuntu перестал запускаться nginx, в логах ошибка bind() to 0.0.0.0:80 failed",
+    "Как реализовать решето Эратосфена для поиска простых чисел до N? Какая у него сложность?",
 ]
 
 with tab_one:
     example = st.selectbox("Пример сообщения", ["— свой текст —"] + EXAMPLES)
-    text = st.text_area("Текст сообщения", value="" if example.startswith("—") else example, height=120)
+    text = st.text_area("Текст сообщения (заголовок и текст вопроса)", value="" if example.startswith("—") else example, height=160)
     if st.button("Определить тему", type="primary"):
         if not text.strip():
             st.warning("Введите текст сообщения.")
@@ -76,7 +77,7 @@ with tab_one:
                 if res["features"]:
                     st.write("Признаки, повлиявшие на решение:")
                     st.dataframe(pd.DataFrame(res["features"]).rename(
-                        columns={"feature": "Признак", "weight": "Вклад"}), hide_index=True)
+                        columns={"feature": "Признак", "type": "Тип n-граммы", "weight": "Вклад"}), hide_index=True)
             elif code is None:
                 st.error(f"Нет связи с API: {res}")
             else:
@@ -97,7 +98,11 @@ with tab_batch:
                     "Сообщение": texts,
                     "Раздел": [r["label_ru"] for r in res],
                     "Уверенность": [round(r["confidence"], 3) for r in res],
-                }), hide_index=True)
+                }), hide_index=True, use_container_width=True, column_config={
+                    "Сообщение": st.column_config.TextColumn(width="large"),
+                    "Раздел": st.column_config.TextColumn(width="medium"),
+                    "Уверенность": st.column_config.NumberColumn(width="small", format="%.2f"),
+                })
             elif code is None:
                 st.error(f"Нет связи с API: {res}")
             else:

@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Forum Topic Classifier API",
-    description="Автоматическая категоризация тем обсуждений на тематическом форуме.",
+    description="Автоматическая категоризация тем обсуждений на тематическом форуме (разделы форума программистов).",
     version=__version__,
     lifespan=lifespan,
 )
@@ -63,8 +63,8 @@ app = FastAPI(
 
 # ---------- схемы ----------
 class PredictRequest(BaseModel):
-    text: str = Field(..., description="Текст сообщения форума", examples=["Где купить слоты в казино?"])
-    top_k: int = Field(3, ge=1, le=19, description="Сколько наиболее вероятных тем вернуть")
+    text: str = Field(..., description="Текст сообщения форума", examples=["Как в pandas сгруппировать DataFrame по столбцу?"])
+    top_k: int = Field(3, ge=1, le=11, description="Сколько наиболее вероятных тем вернуть")
 
     @field_validator("text")
     @classmethod
@@ -78,7 +78,7 @@ class PredictRequest(BaseModel):
 
 class BatchRequest(BaseModel):
     texts: list[str] = Field(..., min_length=1, max_length=MAX_BATCH)
-    top_k: int = Field(1, ge=1, le=19)
+    top_k: int = Field(1, ge=1, le=11)
 
     @field_validator("texts")
     @classmethod

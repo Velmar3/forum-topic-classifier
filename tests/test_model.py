@@ -5,13 +5,13 @@ from forum_topics import models as M
 
 
 def test_pipeline_fits_toy_data():
-    texts = ["казино ставки покер", "ставки на спорт бк", "бог церковь молитва",
-             "храм батюшка вера", "пистолет патроны ружье", "автомат стрельба пуля"] * 5
-    labels = ["gambling", "gambling", "religion", "religion", "weapons", "weapons"] * 5
+    texts = ["def main python import numpy", "django views python", "select from where join",
+             "mysql запрос таблица", "public static void main java", "spring boot java class"] * 5
+    labels = ["python", "python", "db", "db", "java", "java"] * 5
     model = M.calibrated_svc().set_params(tfidf__word__min_df=1, tfidf__char__min_df=1)
     model.fit(texts, labels)
-    assert model.predict(["покер и казино"])[0] == "gambling"
-    proba = model.predict_proba(["церковь"])
+    assert model.predict(["import numpy в python"])[0] == "python"
+    proba = model.predict_proba(["select join"])
     assert abs(proba.sum() - 1) < 1e-6
 
 
@@ -19,8 +19,8 @@ def test_pipeline_fits_toy_data():
 def test_trained_model_predicts():
     from forum_topics.predictor import TopicPredictor
     p = TopicPredictor()
-    res = p.predict(["поставил все деньги на ставки в казино"])[0]
-    assert res.label == "gambling"
+    res = p.predict(["Как в pandas сгруппировать DataFrame по столбцу и посчитать среднее?"])[0]
+    assert res.label == "python"
     assert 0 <= res.confidence <= 1
     assert len(res.top) == 3
-    assert p.explain("поставил все деньги на ставки в казино")
+    assert p.explain("Как в pandas сгруппировать DataFrame по столбцу?")

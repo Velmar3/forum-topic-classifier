@@ -45,7 +45,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=500)
     args = ap.parse_args()
 
-    texts = pd.read_csv(config.PROCESSED_DIR / "test.csv").text.tolist()[: args.n]
+    texts = pd.read_parquet(config.PROCESSED_DIR / "test.parquet").text.tolist()[: args.n]
     proc = psutil.Process(args.pid) if (psutil and args.pid) else None
     for t in texts[:20]:  # прогрев
         one(args.url, t)

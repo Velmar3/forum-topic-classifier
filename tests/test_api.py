@@ -19,10 +19,10 @@ def test_health(client):
 
 
 def test_predict(client):
-    r = client.post("/predict", json={"text": "какой пистолет купить для самообороны"})
+    r = client.post("/predict", json={"text": "Как в pandas сгруппировать DataFrame по столбцу и посчитать среднее?"})
     assert r.status_code == 200
     body = r.json()
-    assert body["label"] == "weapons"
+    assert body["label"] == "python"
     assert len(body["top"]) == 3
     assert "X-Process-Time-ms" in r.headers
 
@@ -37,15 +37,15 @@ def test_too_long_text_rejected(client):
 
 
 def test_batch(client):
-    r = client.post("/predict/batch", json={"texts": ["казино и ставки", "молитва в храме"]})
+    r = client.post("/predict/batch", json={"texts": ["Как в pandas сгруппировать DataFrame?", "Как написать SELECT с JOIN двух таблиц в MySQL?"]})
     assert r.status_code == 200
-    assert [x["label"] for x in r.json()] == ["gambling", "religion"]
+    assert [x["label"] for x in r.json()] == ["python", "db"]
 
 
 def test_explain(client):
-    r = client.post("/explain", json={"text": "молитва в храме"})
+    r = client.post("/explain", json={"text": "Почему не работает flexbox в CSS?"})
     assert r.status_code == 200 and r.json()["features"]
 
 
 def test_classes(client):
-    assert len(client.get("/classes").json()) == 19
+    assert len(client.get("/classes").json()) == len(config.LABELS_RU)

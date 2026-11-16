@@ -28,6 +28,7 @@ class TopicPredictor:
             )
         self.pipeline = joblib.load(self.model_path)
         self.classes = list(self.pipeline.classes_)
+        self._names = None
 
     def predict_proba(self, texts: list[str]) -> np.ndarray:
         return self.pipeline.predict_proba([clean_text(t) for t in texts])
@@ -54,14 +55,22 @@ class TopicPredictor:
         """
         vec = self.pipeline.named_steps["tfidf"]
         clf = self.pipeline.named_steps["clf"]
-        x = vec.transform([clean_text(text)])
+        x = vec.transform([clean_text(text)]).tocsr()
         if label is None:
             label = self.predict([text])[0].label
         idx = self.classes.index(label)
         coefs = np.mean([c.estimator.coef_[idx] for c in clf.calibrated_classifiers_], axis=0)
-        names = vec.get_feature_names_out()
-        nz = x.nonzero()[1]
-        contrib = x.toarray()[0, nz] * coefs[nz]
+        if self._names is None:  # имена признаков вычисляются один раз и кэшируются
+            self._names = vec.get_feature_names_out()
+        names = self._names
+        nz = x.indices
+        contrib = x.data * coefs[nz]
         order = np.argsort(contrib)[::-1][:n]
-        return [{"feature": names[nz[i]].split("__", 1)[-1], "weight": round(float(contrib[i]), 4)}
-                for i in order if contrib[i] > 0]
+        out = []
+        for i in order:
+            if contrib[i] <= 0:
+                continue
+            kind, feat = names[nz[i]].split("__", 1)
+            out.append({"feature": feat, "type": "слово" if kind == "word" else "символы",
+                        "weight": round(float(contrib[i]), 4)})
+        return out
