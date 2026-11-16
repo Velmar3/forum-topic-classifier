@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -101,7 +102,7 @@ def main() -> None:
 
     # 2. Матрица ошибок (нормированная по строкам)
     cm = confusion_matrix(y, pred, labels=classes, normalize="true")
-    fig, ax = plt.subplots(figsize=(10, 8.5))
+    fig, ax = plt.subplots(figsize=(9, 7.5))
     im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
     names = [RU[c] for c in classes]
     ax.set_xticks(range(len(classes)), names, rotation=60, ha="right")
@@ -109,7 +110,7 @@ def main() -> None:
     for i in range(len(classes)):
         for j in range(len(classes)):
             if cm[i, j] >= 0.02:
-                ax.text(j, i, f"{cm[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
+                ax.text(j, i, f"{cm[i, j]:.2f}".replace(".", ","), ha="center", va="center", fontsize=7.5,
                         color="white" if cm[i, j] > 0.5 else "black")
     ax.set_xlabel("Предсказанный класс")
     ax.set_ylabel("Истинный класс")
@@ -138,7 +139,7 @@ def main() -> None:
 
     # 4. Качество по подгруппам: длина сообщения
     words = test.text_clean.str.split().str.len()
-    buckets = pd.cut(words, [0, 10, 15, 20, 30, 100], labels=["≤10", "11–15", "16–20", "21–30", ">30"])
+    buckets = pd.cut(words, [0, 40, 70, 110, 180, 10_000], labels=["≤40", "41–70", "71–110", "111–180", ">180"])
     sub = {}
     for b in buckets.cat.categories:
         mask = (buckets == b).values
@@ -148,12 +149,14 @@ def main() -> None:
     # 5. Устойчивость к шуму
     rng = random.Random(config.RANDOM_STATE)
     rob = {"clean": main_m["f1_macro"]}
+    no_code = test.text.str.replace(r"\[code\].*?(\[/code\]|$)", " ", regex=True, flags=re.DOTALL)
     variants = {
         "typos_5%": [typos(t, 0.05, rng) for t in test.text],
         "typos_10%": [typos(t, 0.10, rng) for t in test.text],
         "typos_20%": [typos(t, 0.20, rng) for t in test.text],
         "upper_case": [t.upper() for t in test.text],
-        "first_50%_words": [truncate(t, 0.5) for t in test.text],
+        "title_only": test.title.tolist(),
+        "no_code": no_code.tolist(),
         "first_25%_words": [truncate(t, 0.25) for t in test.text],
     }
     for name, texts in variants.items():
