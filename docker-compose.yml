@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    image: forum-topic-classifier:1.0.0
+    container_name: forum-topics-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  ui:
+    image: forum-topic-classifier:1.0.0
+    container_name: forum-topics-ui
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      - API_URL=http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
