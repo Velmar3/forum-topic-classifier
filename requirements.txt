@@ -1,0 +1,11 @@
+scikit-learn==1.9.1
+pandas==3.0.5
+numpy==2.5.3
+scipy
+joblib
+matplotlib==3.11.2
+fastapi==0.163.1
+uvicorn[standard]
+pydantic>=2
+streamlit==1.67.0
+requests
