@@ -6,3 +6,4 @@ models/*.joblib
 logs/
 .DS_Store
 docs/note/out/
+data/source/

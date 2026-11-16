@@ -1,0 +1,38 @@
+{
+  "questions_total": 437604,
+  "sections_per_question": {
+    "0": 33915,
+    "1": 338045,
+    "2": 61858,
+    "3": 3666,
+    "4": 99,
+    "5": 21
+  },
+  "label_counts_full": {
+    "frontend": 90754,
+    "python": 53013,
+    "dotnet": 39234,
+    "php": 36122,
+    "general": 33585,
+    "cpp": 33243,
+    "java": 27801,
+    "mobile": 20674,
+    "sysadmin": 18004,
+    "db": 15821,
+    "delphi": 3210
+  },
+  "sample_size": 63210,
+  "sample_label_counts": {
+    "cpp": 6000,
+    "db": 6000,
+    "dotnet": 6000,
+    "frontend": 6000,
+    "general": 6000,
+    "java": 6000,
+    "mobile": 6000,
+    "php": 6000,
+    "python": 6000,
+    "sysadmin": 6000,
+    "delphi": 3210
+  }
+}
