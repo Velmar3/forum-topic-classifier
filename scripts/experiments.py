@@ -20,6 +20,7 @@ from forum_topics import models as M  # noqa: E402
 from forum_topics.data import load_splits  # noqa: E402
 
 LOG_PATH = config.REPORTS_DIR / "experiments.csv"
+LOG_FILE = None
 FIELDS = ["run_id", "timestamp", "stage", "model", "params", "f1_macro", "accuracy",
           "f1_weighted", "precision_macro", "recall_macro", "balanced_accuracy",
           "fit_time_s", "n_features"]
@@ -41,6 +42,7 @@ def run(name, factory, params, stage, train, val, writer, run_id):
            "stage": stage, "model": name, "params": json.dumps(params), **m,
            "fit_time_s": round(fit_time, 2), "n_features": n_features(pipe)}
     writer.writerow(row)
+    LOG_FILE.flush()  # запись сразу на диск, чтобы журнал не терялся при прерывании
     print(f"[{stage}] {name} {params}: F1-macro={m['f1_macro']:.4f} acc={m['accuracy']:.4f} "
           f"({fit_time:.1f} c)", flush=True)
     return row
@@ -49,7 +51,9 @@ def run(name, factory, params, stage, train, val, writer, run_id):
 def main() -> None:
     train, val, _ = load_splits()
     rows = []
+    global LOG_FILE
     with LOG_PATH.open("w", newline="", encoding="utf-8") as f:
+        LOG_FILE = f
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writeheader()
         rid = 0
