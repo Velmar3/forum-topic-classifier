@@ -1,0 +1,32 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2026-11-16T20:07:14",
+  "model": "TF-IDF (слова 1-2 + символы 2-5) + LinearSVC(C=0.25, balanced) + sigmoid-калибровка",
+  "classes": [
+    "body_shaming",
+    "drugs",
+    "gambling",
+    "health_shaming",
+    "none",
+    "offline_crime",
+    "online_crime",
+    "politics",
+    "pornography",
+    "prostitution",
+    "racism",
+    "religion",
+    "sexism",
+    "sexual_minorities",
+    "slavery",
+    "social_injustice",
+    "suicide",
+    "terrorism",
+    "weapons"
+  ],
+  "train_size": 20962,
+  "data_sha256": "f3e7ee6280fa722c7fd7d38f78b15ebb73f026c87d3a8a58cd37720956bbcc0a",
+  "model_sha256": "dda69c30ab00e837e652bafa264893e7ecf2f0932e4fd9b8ceadaeecf6d83e5a",
+  "python": "3.13.16",
+  "sklearn": "1.9.1",
+  "val_f1_macro": 0.8393
+}

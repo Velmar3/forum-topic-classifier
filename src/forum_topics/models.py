@@ -65,7 +65,7 @@ def svc_word_char(C: float = 0.5) -> Pipeline:
     return Pipeline([("tfidf", features()), ("clf", LinearSVC(C=C, class_weight="balanced"))])
 
 
-def calibrated_svc(C: float = 0.5) -> Pipeline:
+def calibrated_svc(C: float = 0.25) -> Pipeline:
     """Основная модель: TF-IDF (слова + символьные n-граммы) + LinearSVC с калибровкой
     вероятностей (нужна для вывода уверенности модели в API и интерфейсе)."""
     svc = LinearSVC(C=C, class_weight="balanced")
