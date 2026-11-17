@@ -33,7 +33,8 @@ def sha256(path: Path) -> str:
 def main() -> None:
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    source = json.loads((config.REPORTS_DIR / "source_stats.json").read_text())
+    src_path = config.REPORTS_DIR / "source_stats.json"
+    source = json.loads(src_path.read_text()) if src_path.exists() else None
 
     raw = load_raw()
     raw_has_code = raw["text"].str.contains(r"\[code\]", regex=True)
@@ -91,6 +92,8 @@ def main() -> None:
     fig.savefig(config.FIGURES_DIR / "class_distribution.png")
     plt.close(fig)
 
+    if source is None:  # в Docker/CI статистика исходного датасета не нужна — только выборки
+        return
     full = pd.Series(source["label_counts_full"]).rename(index=RU).sort_values()
     fig, ax = plt.subplots(figsize=(8, 5))
     full.plot.barh(ax=ax, color="#8C8C8C")

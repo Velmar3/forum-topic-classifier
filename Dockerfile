@@ -17,8 +17,8 @@ COPY scripts/ scripts/
 COPY data/ data/
 COPY models/model_meta.json models/
 
-# Модель обучается при сборке образа из версионированных данных (воспроизводимо, seed=42)
-RUN python scripts/train.py
+# Выборки и модель создаются при сборке образа из версионированных данных (воспроизводимо, seed=42)
+RUN python scripts/prepare_data.py && python scripts/train.py
 
 EXPOSE 8000 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
