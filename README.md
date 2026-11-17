@@ -50,7 +50,7 @@ ru.stackoverflow.com (2010–2022) с тегами. Раздел вопроса 
 │   ├── evaluate.py          оценка на тесте, анализ ошибок, устойчивость, интерпретация
 │   └── benchmark.py         замер производительности API
 ├── data/raw/                исходный датасет (SHA-256 в паспорте)
-├── data/processed/          train / val / test в parquet (70/15/15, стратифицированно, seed=42)
+├── data/processed/          train / val / test (создаются prepare_data.py; 70/15/15, seed=42)
 ├── models/                  артефакты модели (model.joblib создаётся train.py), model_meta.json
 ├── reports/                 метрики, журнал экспериментов, графики, скриншоты
 ├── tests/                   модульные тесты и тесты API (pytest)
@@ -82,7 +82,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate     Linux/macOS: source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-python scripts/prepare_data.py      # можно пропустить: data/processed уже в репозитории
+python scripts/prepare_data.py      # выборки train/val/test в data/processed
 python scripts/train.py             # обучение (~3 мин), создаёт models/model.joblib
 python scripts/evaluate.py          # оценка на тесте
 
