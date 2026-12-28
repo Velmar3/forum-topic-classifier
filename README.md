@@ -55,7 +55,7 @@ ru.stackoverflow.com (2010–2022) с тегами. Раздел вопроса 
 ├── reports/                 метрики, журнал экспериментов, графики, скриншоты
 ├── tests/                   модульные тесты и тесты API (pytest)
 ├── docs/note/               исходники пояснительной записки и сборщик .docx (make.sh)
-├── docs/diagrams/           диаграммы (развёртывание, пайплайн, варианты использования)
+├── docs/diagrams/           диаграммы и схемы: исходники diagrams.net (.drawio) и экспорт .png/.svg
 ├── docs/graphics/           графический материал (листы А4 с основной надписью)
 ├── docs/presentation/       сборщик презентации (.pptx)
 ├── Dockerfile, docker-compose.yml
@@ -113,5 +113,5 @@ curl -X POST http://localhost:8000/predict \
 * контрольная сумма исходных данных и модели — `models/model_meta.json`, `reports/dataset_passport.md`;
 * все запуски экспериментов — `reports/experiments.csv`;
 * модель обучается при сборке Docker-образа из версионированных данных;
-* все рисунки пояснительной записки воспроизводятся блокнотом `notebooks/figures.ipynb` (Google Colab или Jupyter); цвета и шрифт графиков задаются в `src/forum_topics/plotstyle.py`;
+* графики пояснительной записки строятся скриптами `scripts/prepare_data.py`, `scripts/plot_experiments.py` и `scripts/evaluate.py` (каталог `reports/figures`); диаграммы редактируются в app.diagrams.net (файлы `docs/diagrams/*.drawio`);
 * скриншоты интерфейса — `python scripts/screenshots.py` при запущенных API и интерфейсе.
