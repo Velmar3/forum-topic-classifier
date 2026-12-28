@@ -83,6 +83,7 @@ def main() -> None:
     ru = counts.rename(index=RU).sort_values()
     fig, ax = plt.subplots(figsize=(8, 5))
     ru.plot.barh(ax=ax, color="#4C72B0")
+    ax.set_ylabel("")
     ax.set_xlabel("Количество вопросов")
     ax.set_title("Распределение разделов в рабочей выборке")
     for i, v in enumerate(ru.values):
@@ -97,8 +98,9 @@ def main() -> None:
     full = pd.Series(source["label_counts_full"]).rename(index=RU).sort_values()
     fig, ax = plt.subplots(figsize=(8, 5))
     full.plot.barh(ax=ax, color="#8C8C8C")
+    ax.set_ylabel("")
     ax.set_xlabel("Количество вопросов")
-    ax.set_title("Распределение разделов в исходном датасете (однозначные вопросы)")
+    ax.set_title("Распределение разделов в исходном датасете\n(вопросы с однозначным разделом)")
     for i, v in enumerate(full.values):
         ax.text(v + 500, i, f"{v:,}".replace(",", " "), va="center", fontsize=8)
     ax.set_xlim(0, full.max() * 1.18)
