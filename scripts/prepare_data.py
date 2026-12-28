@@ -21,8 +21,9 @@ import pandas as pd  # noqa: E402
 
 from forum_topics import config  # noqa: E402
 from forum_topics.data import load_raw, prepare, split  # noqa: E402
+from forum_topics.plotstyle import COLORS, SPACE, WIDTH, setup, thousands  # noqa: E402
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "figure.dpi": 150})
+setup()
 RU = config.LABELS_RU
 
 
@@ -80,15 +81,15 @@ def main() -> None:
     (config.REPORTS_DIR / "eda.json").write_text(json.dumps(eda, ensure_ascii=False, indent=2))
 
     # --- графики ---
-    ru = counts.rename(index=RU).sort_values()
-    fig, ax = plt.subplots(figsize=(8, 5))
-    ru.plot.barh(ax=ax, color="#4C72B0")
+    ru = raw["label"].value_counts().rename(index=RU).sort_values()  # рабочая выборка (63 210) до удаления дубликатов
+    fig, ax = plt.subplots(figsize=(WIDTH, 4.4))
+    ru.plot.barh(ax=ax, color=COLORS["main"])
     ax.set_ylabel("")
     ax.set_xlabel("Количество вопросов")
-    ax.set_title("Распределение разделов в рабочей выборке")
     for i, v in enumerate(ru.values):
-        ax.text(v + 50, i, f"{v:,}".replace(",", " "), va="center", fontsize=8)
-    ax.set_xlim(0, ru.max() * 1.15)
+        ax.text(v + 50, i, thousands(v), va="center", fontsize=11)
+    ax.set_xlim(0, ru.max() * 1.18)
+    ax.xaxis.set_major_formatter(SPACE)
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "class_distribution.png")
     plt.close(fig)
@@ -96,57 +97,56 @@ def main() -> None:
     if source is None:  # в Docker/CI статистика исходного датасета не нужна — только выборки
         return
     full = pd.Series(source["label_counts_full"]).rename(index=RU).sort_values()
-    fig, ax = plt.subplots(figsize=(8, 5))
-    full.plot.barh(ax=ax, color="#8C8C8C")
+    fig, ax = plt.subplots(figsize=(WIDTH, 4.4))
+    full.plot.barh(ax=ax, color=COLORS["source"])
     ax.set_ylabel("")
     ax.set_xlabel("Количество вопросов")
-    ax.set_title("Распределение разделов в исходном датасете\n(вопросы с однозначным разделом)")
     for i, v in enumerate(full.values):
-        ax.text(v + 500, i, f"{v:,}".replace(",", " "), va="center", fontsize=8)
-    ax.set_xlim(0, full.max() * 1.18)
+        ax.text(v + 500, i, thousands(v), va="center", fontsize=11)
+    ax.set_xlim(0, full.max() * 1.22)
+    ax.xaxis.set_major_formatter(SPACE)
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "class_distribution_full.png")
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(8, 4))
-    ax.hist(lengths_words.clip(upper=400), bins=60, color="#55A868")
-    ax.set_xlabel("Длина вопроса (заголовок + текст), слов; значения > 400 объединены")
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.6))
+    ax.hist(lengths_words.clip(upper=400), bins=60, color=COLORS["length"])
+    ax.set_xlabel("Длина вопроса (заголовок и текст), слов;\nзначения более 400 объединены")
+    ax.yaxis.set_major_formatter(SPACE)
     ax.set_ylabel("Количество вопросов")
-    ax.set_title("Распределение длины вопросов")
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "length_hist.png")
     plt.close(fig)
 
     order = data.groupby("label")["text_clean"].apply(lambda s: s.str.split().str.len().median()).sort_values()
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(WIDTH, 4.4))
     ax.boxplot([data.loc[data.label == c, "text_clean"].str.split().str.len() for c in order.index],
                orientation="horizontal", showfliers=False)
     ax.set_yticklabels([RU[c] for c in order.index])
     ax.set_xlabel("Длина вопроса, слов")
-    ax.set_title("Длина вопросов по разделам")
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "length_by_class.png")
     plt.close(fig)
 
     nt = pd.Series(source["sections_per_question"])
-    fig, ax = plt.subplots(figsize=(6.5, 3.5))
-    nt.plot.bar(ax=ax, color="#C44E52", rot=0)
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.4))
+    nt.plot.bar(ax=ax, color=COLORS["tags"], rot=0)
     ax.set_xlabel("Число разделов, к которым относятся теги вопроса")
-    ax.set_ylabel("Вопросов")
-    ax.set_title("Однозначность тегов в исходном датасете")
+    ax.set_ylabel("Количество вопросов")
     for i, v in enumerate(nt.values):
-        ax.text(i, v + 3000, f"{v:,}".replace(",", " "), ha="center", fontsize=8)
+        ax.text(i, v + 3000, thousands(v), ha="center", fontsize=11)
     ax.set_ylim(0, nt.max() * 1.15)
+    ax.yaxis.set_major_formatter(SPACE)
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "topics_per_message.png")
     plt.close(fig)
 
     years = pd.Series(eda["raw"]["years"])
-    fig, ax = plt.subplots(figsize=(8, 3.5))
-    years.plot.bar(ax=ax, color="#8172B2", rot=0)
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.2))
+    years.plot.bar(ax=ax, color=COLORS["years"], rot=0)
     ax.set_xlabel("Год публикации вопроса")
-    ax.set_ylabel("Вопросов")
-    ax.set_title("Распределение вопросов рабочей выборки по годам")
+    ax.set_ylabel("Количество вопросов")
+    ax.yaxis.set_major_formatter(SPACE)
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "years.png")
     plt.close(fig)

@@ -75,7 +75,7 @@ docker compose up --build
 
 Журнал запросов (JSON Lines, с временем обработки) сохраняется в `logs/requests.jsonl`.
 
-### Вариант 2 — локально (Python 3.11+)
+### Вариант 2 — локально (Python 3.12)
 
 ```bash
 python -m venv .venv
@@ -112,4 +112,6 @@ curl -X POST http://localhost:8000/predict \
 * фиксированный `random_state = 42` для разбиения и моделей;
 * контрольная сумма исходных данных и модели — `models/model_meta.json`, `reports/dataset_passport.md`;
 * все запуски экспериментов — `reports/experiments.csv`;
-* модель обучается при сборке Docker-образа из версионированных данных.
+* модель обучается при сборке Docker-образа из версионированных данных;
+* все рисунки пояснительной записки воспроизводятся блокнотом `notebooks/figures.ipynb` (Google Colab или Jupyter); цвета и шрифт графиков задаются в `src/forum_topics/plotstyle.py`;
+* скриншоты интерфейса — `python scripts/screenshots.py` при запущенных API и интерфейсе.

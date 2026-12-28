@@ -24,11 +24,12 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklearn.metrics import classification_report, confusion_matrix  # noqa: E402
 
+from forum_topics.plotstyle import COLORS, COMMA, WIDTH, plot_confusion, setup  # noqa: E402
 from forum_topics import config, metrics  # noqa: E402
 from forum_topics import models as M  # noqa: E402
 from forum_topics.data import clean_text, load_splits  # noqa: E402
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "figure.dpi": 150})
+setup()
 RU = config.LABELS_RU
 
 
@@ -102,23 +103,7 @@ def main() -> None:
 
     # 2. Матрица ошибок (нормированная по строкам)
     cm = confusion_matrix(y, pred, labels=classes, normalize="true")
-    fig, ax = plt.subplots(figsize=(9, 7.5))
-    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
-    names = [RU[c] for c in classes]
-    ax.set_xticks(range(len(classes)), names, rotation=60, ha="right")
-    ax.set_yticks(range(len(classes)), names)
-    for i in range(len(classes)):
-        for j in range(len(classes)):
-            if cm[i, j] >= 0.02:
-                ax.text(j, i, f"{cm[i, j]:.2f}".replace(".", ","), ha="center", va="center", fontsize=7.5,
-                        color="white" if cm[i, j] > 0.5 else "black")
-    ax.set_xlabel("Предсказанный класс")
-    ax.set_ylabel("Истинный класс")
-    ax.set_title("Нормированная матрица ошибок (тестовая выборка)")
-    fig.colorbar(im, fraction=0.04)
-    fig.tight_layout()
-    fig.savefig(config.FIGURES_DIR / "confusion_matrix.png")
-    plt.close(fig)
+    plot_confusion(cm, [RU[c] for c in classes], config.FIGURES_DIR / "confusion_matrix.png")
 
     # самые частые пары путаницы
     cm_abs = confusion_matrix(y, pred, labels=classes)
@@ -180,36 +165,36 @@ def main() -> None:
 
     # графики: F1 по классам, сравнение с baseline, устойчивость, калибровка
     f1_cls = rep.drop(index=["accuracy", "macro avg", "weighted avg"])["f1-score"].sort_values()
-    fig, ax = plt.subplots(figsize=(8, 6))
-    f1_cls.plot.barh(ax=ax, color="#4C72B0")
-    ax.axvline(config.TARGET_VALUE, color="red", ls="--", lw=1, label=f"цель macro-F1 = {config.TARGET_VALUE}")
+    fig, ax = plt.subplots(figsize=(WIDTH, 4.8))
+    f1_cls.plot.barh(ax=ax, color=COLORS["main"])
+    ax.axvline(config.TARGET_VALUE, color="red", ls="--", lw=1, label=f"цель macro-F1 = {config.TARGET_VALUE}".replace(".", ","))
     ax.set_xlim(0, 1)
     ax.set_xlabel("F1-мера")
-    ax.set_title("F1-мера по классам (тестовая выборка)")
+    ax.xaxis.set_major_formatter(COMMA)
     ax.legend(loc="lower right")
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "f1_by_class.png")
     plt.close(fig)
 
     cmp_df = pd.DataFrame(table).T[["f1_macro", "accuracy", "f1_weighted", "top3_accuracy"]]
-    fig, ax = plt.subplots(figsize=(8, 4))
-    cmp_df.T.plot.bar(ax=ax, rot=0, color=["#BBBBBB", "#DD8452", "#4C72B0"])
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.8))
+    cmp_df.T.plot.bar(ax=ax, rot=0, color=[COLORS["dummy"], COLORS["baseline"], COLORS["main"]])
     ax.set_ylim(0, 1.05)
-    ax.set_title("Сравнение основной модели с baseline (тест)")
-    ax.legend(fontsize=7, loc="upper left")
+    ax.yaxis.set_major_formatter(COMMA)
+    ax.legend(loc="upper left")
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "baseline_comparison.png")
     plt.close(fig)
 
     names_r = list(variants)
-    fig, ax = plt.subplots(figsize=(8, 4))
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.8))
     xs = np.arange(len(names_r) + 1)
     ax.bar(xs - 0.2, [rob["clean"]] + [rob[n]["main"] for n in names_r], 0.4, label="Основная модель")
     nb_clean = table["Baseline: TF-IDF + Naive Bayes"]["f1_macro"]
     ax.bar(xs + 0.2, [nb_clean] + [rob[n]["nb"] for n in names_r], 0.4, label="Baseline NB")
     ax.set_xticks(xs, ["исходный"] + names_r, rotation=20)
     ax.set_ylabel("macro-F1")
-    ax.set_title("Устойчивость к зашумлённым и неполным входам")
+    ax.yaxis.set_major_formatter(COMMA)
     ax.legend()
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "robustness.png")
@@ -218,10 +203,11 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(5, 5))
     ax.plot([0, 1], [0, 1], "k--", lw=1, label="идеальная калибровка")
     ax.plot([p["confidence"] for p in ece_curve], [p["accuracy"] for p in ece_curve], "o-",
-            label=f"модель (ECE={ece_val:.3f})")
+            label=f"модель (ECE = {ece_val:.3f})".replace(".", ","))
     ax.set_xlabel("Средняя уверенность")
     ax.set_ylabel("Доля верных ответов")
-    ax.set_title("Калибровка вероятностей")
+    ax.xaxis.set_major_formatter(COMMA)
+    ax.yaxis.set_major_formatter(COMMA)
     ax.legend()
     fig.tight_layout()
     fig.savefig(config.FIGURES_DIR / "calibration.png")
