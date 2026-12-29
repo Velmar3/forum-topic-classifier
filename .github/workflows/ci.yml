@@ -33,4 +33,4 @@ jobs:
           docker run -d --name api -p 8000:8000 forum-topic-classifier:ci
           for i in $(seq 1 30); do curl -sf http://localhost:8000/health && break; sleep 2; done
           curl -sf -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
-               -d '{"text": "поставил деньги на ставки в казино"}'
+               -d '{"text": "Как в pandas сгруппировать DataFrame по столбцу?"}'
