@@ -69,17 +69,18 @@ ru.stackoverflow.com (2010–2022) с тегами. Раздел вопроса 
 Нужен установленный и запущенный [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 Команды выполняются в консоли из корня репозитория:
 
-| Действие | Команда |
-|---|---|
-| Установка и первый запуск (сборка образа, подготовка данных, обучение модели — около 5–10 мин) | `docker compose up --build` |
-| Запуск в фоне (консоль остаётся свободной) | `docker compose up -d` |
-| Остановка (контейнеры сохраняются) | `docker compose stop` |
-| Повторный запуск после остановки | `docker compose start` |
-| Просмотр журнала работы | `docker compose logs -f` |
-| Состояние сервисов | `docker compose ps` |
-| Остановка и удаление контейнеров | `docker compose down` |
-| Полное удаление (контейнеры и собранный образ) | `docker compose down --rmi all` |
-| Пересборка после изменения кода | `docker compose up --build` |
+```bash
+docker compose up --build       # установка и первый запуск: сборка образа, подготовка данных,
+                                # обучение модели (около 5–10 мин)
+docker compose up -d            # запуск в фоне (консоль остаётся свободной)
+docker compose stop             # остановка (контейнеры сохраняются)
+docker compose start            # повторный запуск после остановки
+docker compose logs -f          # просмотр журнала работы (выход – Ctrl+C)
+docker compose ps               # состояние сервисов
+docker compose down             # остановка и удаление контейнеров
+docker compose down --rmi all   # полное удаление: контейнеры и собранный образ
+docker compose up --build       # пересборка после изменения кода
+```
 
 Если система запущена без `-d`, остановить её можно сочетанием `Ctrl+C`.
 

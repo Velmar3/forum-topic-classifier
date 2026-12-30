@@ -36,6 +36,14 @@ def api_post(path: str, payload: dict):
         return None, str(exc)
 
 
+def error_text(res) -> str:
+    """Текст ошибки API: для кода 422 – сообщения проверки входных данных без служебных префиксов."""
+    detail = res.get("detail") if isinstance(res, dict) else res
+    if isinstance(detail, list):
+        return "; ".join(str(d.get("msg", d)).removeprefix("Value error, ") for d in detail)
+    return str(detail)
+
+
 # состояние сервиса показывается только при проблеме: модератору важно знать, что проверка недоступна
 code, data = api_get("/health")
 if code != 200:
@@ -100,7 +108,7 @@ with tab_one:
             elif code is None:
                 st.error(f"Нет связи с API: {res}")
             else:
-                st.error(f"Ошибка {code}: {res.get('detail')}")
+                st.error(f"Ошибка {code}: {error_text(res)}")
 
 with tab_batch:
     st.button("Вставить пример пакета", on_click=use_batch_example)
@@ -126,4 +134,4 @@ with tab_batch:
             elif code is None:
                 st.error(f"Нет связи с API: {res}")
             else:
-                st.error(f"Ошибка {code}: {res.get('detail')}")
+                st.error(f"Ошибка {code}: {error_text(res)}")
