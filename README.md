@@ -66,12 +66,27 @@ ru.stackoverflow.com (2010–2022) с тегами. Раздел вопроса 
 
 ### Вариант 1 — Docker (одной командой)
 
-```bash
-docker compose up --build
-```
+Нужен установленный и запущенный [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+Команды выполняются в консоли из корня репозитория:
 
+| Действие | Команда |
+|---|---|
+| Установка и первый запуск (сборка образа, подготовка данных, обучение модели — около 5–10 мин) | `docker compose up --build` |
+| Запуск в фоне (консоль остаётся свободной) | `docker compose up -d` |
+| Остановка (контейнеры сохраняются) | `docker compose stop` |
+| Повторный запуск после остановки | `docker compose start` |
+| Просмотр журнала работы | `docker compose logs -f` |
+| Состояние сервисов | `docker compose ps` |
+| Остановка и удаление контейнеров | `docker compose down` |
+| Полное удаление (контейнеры и собранный образ) | `docker compose down --rmi all` |
+| Пересборка после изменения кода | `docker compose up --build` |
+
+Если система запущена без `-d`, остановить её можно сочетанием `Ctrl+C`.
+
+После запуска:
+
+* веб-интерфейс: http://localhost:8501
 * API и документация OpenAPI: http://localhost:8000/docs
-* Веб-интерфейс: http://localhost:8501
 
 Журнал запросов (JSON Lines, с временем обработки) сохраняется в `logs/requests.jsonl`.
 
