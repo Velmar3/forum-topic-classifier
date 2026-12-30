@@ -113,5 +113,6 @@ curl -X POST http://localhost:8000/predict \
 * контрольная сумма исходных данных и модели — `models/model_meta.json`, `reports/dataset_passport.md`;
 * все запуски экспериментов — `reports/experiments.csv`;
 * модель обучается при сборке Docker-образа из версионированных данных;
-* графики пояснительной записки строятся скриптами `scripts/prepare_data.py`, `scripts/plot_experiments.py` и `scripts/evaluate.py` (каталог `reports/figures`); диаграммы редактируются в app.diagrams.net (файлы `docs/diagrams/*.drawio`);
+* графики пояснительной записки строятся скриптами `scripts/prepare_data.py`, `scripts/plot_experiments.py` и `scripts/evaluate.py` (каталог `reports/figures`);
+* все рисунки пояснительной записки (кроме графической части) в порядке их следования можно построить в Google Colab блокнотом `notebooks/figures.ipynb` (Файл → Загрузить блокнот → «Выполнить все»); диаграммы редактируются в app.diagrams.net (файлы `docs/diagrams/*.drawio`);
 * скриншоты интерфейса — `python scripts/screenshots.py` при запущенных API и интерфейсе.
