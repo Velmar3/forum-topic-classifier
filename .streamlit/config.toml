@@ -1,0 +1,6 @@
+# Настройки веб-интерфейса: без кнопки Deploy и меню разработчика, без сбора статистики
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

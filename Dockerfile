@@ -13,6 +13,7 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 COPY src/ src/
 COPY api/ api/
 COPY ui/ ui/
+COPY .streamlit/ .streamlit/
 COPY scripts/ scripts/
 COPY data/ data/
 COPY models/model_meta.json models/

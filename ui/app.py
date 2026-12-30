@@ -13,7 +13,8 @@ import streamlit as st
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 TIMEOUT = 10
 
-st.set_page_config(page_title="Категоризация тем форума", page_icon="🗂️", layout="centered")
+st.set_page_config(page_title="Категоризация тем форума", page_icon="🗂️", layout="centered",
+                   initial_sidebar_state="collapsed", menu_items={})
 st.title("Категоризация тем обсуждений форума")
 st.caption("Модель определяет раздел форума, к которому относится сообщение, "
            "и показывает уверенность и слова, повлиявшие на решение.")
@@ -35,17 +36,10 @@ def api_post(path: str, payload: dict):
         return None, str(exc)
 
 
-with st.sidebar:
-    st.subheader("Состояние сервиса")
-    code, data = api_get("/health")
-    if code == 200:
-        st.success(f"API доступен, версия {data.get('version')}")
-    else:
-        st.error(f"API недоступен: {data}")
-    st.write(f"Адрес API: `{API_URL}`")
-    top_k = st.slider("Сколько тем показать", 1, 5, 3)
-
-tab_one, tab_batch = st.tabs(["Одно сообщение", "Пакет сообщений"])
+# состояние сервиса показывается только при проблеме: модератору важно знать, что проверка недоступна
+code, data = api_get("/health")
+if code != 200:
+    st.error(f"Сервис классификации недоступен ({API_URL}). Попробуйте позже или обратитесь к администратору.")
 
 EXAMPLES = [
     "Как в pandas сгруппировать DataFrame по столбцу и посчитать среднее значение?",
@@ -54,11 +48,36 @@ EXAMPLES = [
     "После обновления Ubuntu перестал запускаться nginx, в логах ошибка bind() to 0.0.0.0:80 failed",
     "Как реализовать решето Эратосфена для поиска простых чисел до N? Какая у него сложность?",
 ]
+BATCH_EXAMPLE = "\n".join(EXAMPLES[:4] + [
+    "Ошибка NullPointerException при обращении к полю объекта в Java",
+    "Fragment пересоздаётся при повороте экрана в Android",
+    "Как в Laravel сделать валидацию формы с загрузкой файла?",
+    "Как в WPF привязать ObservableCollection к DataGrid?",
+    "Утечка памяти при использовании указателей на структуры в C++",
+    "Как в Delphi прочитать текстовый файл построчно в Memo?",
+])
+
+
+def use_example() -> None:
+    choice = st.session_state.example
+    st.session_state.text = "" if choice.startswith("—") else choice
+
+
+def use_batch_example() -> None:
+    st.session_state.batch = BATCH_EXAMPLE
+
+
+tab_one, tab_batch = st.tabs(["Одно сообщение", "Пакет сообщений"])
 
 with tab_one:
-    example = st.selectbox("Пример сообщения", ["— свой текст —"] + EXAMPLES)
-    text = st.text_area("Текст сообщения (заголовок и текст вопроса)", value="" if example.startswith("—") else example, height=160)
-    if st.button("Определить тему", type="primary"):
+    st.selectbox("Пример сообщения", ["— свой текст —"] + EXAMPLES, key="example", on_change=use_example)
+    text = st.text_area("Текст сообщения (заголовок и текст вопроса)", key="text", height=160)
+    col_btn, col_k, _ = st.columns([2, 2, 3], vertical_alignment="bottom")
+    with col_k:
+        top_k = st.selectbox("Показать разделов", [1, 2, 3, 4, 5], index=2)
+    with col_btn:
+        run = st.button("Определить тему", type="primary")
+    if run:
         if not text.strip():
             st.warning("Введите текст сообщения.")
         else:
@@ -84,8 +103,9 @@ with tab_one:
                 st.error(f"Ошибка {code}: {res.get('detail')}")
 
 with tab_batch:
-    raw = st.text_area("Сообщения (по одному в строке, до 100)", height=180)
-    if st.button("Классифицировать пакет"):
+    st.button("Вставить пример пакета", on_click=use_batch_example)
+    raw = st.text_area("Сообщения (по одному в строке, до 100)", key="batch", height=220)
+    if st.button("Классифицировать пакет", type="primary"):
         texts = [t for t in raw.splitlines() if t.strip()]
         if not texts:
             st.warning("Введите хотя бы одно сообщение.")
@@ -98,7 +118,7 @@ with tab_batch:
                     "Сообщение": texts,
                     "Раздел": [r["label_ru"] for r in res],
                     "Уверенность": [round(r["confidence"], 3) for r in res],
-                }), hide_index=True, use_container_width=True, column_config={
+                }), hide_index=True, width="stretch", column_config={
                     "Сообщение": st.column_config.TextColumn(width="large"),
                     "Раздел": st.column_config.TextColumn(width="medium"),
                     "Уверенность": st.column_config.NumberColumn(width="small", format="%.2f"),
