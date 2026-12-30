@@ -7,3 +7,6 @@ logs
 models/*.joblib
 reports
 tests
+.venv
+data/source
+data/processed

@@ -2,7 +2,7 @@
 
 Запуск: python scripts/evaluate.py
 Результат: reports/test_metrics.json, reports/classification_report.csv,
-reports/errors_sample.csv, reports/robustness.json, reports/subgroups.json,
+reports/errors_sample.csv, reports/robustness.json (качество по подгруппам длины – в test_metrics.json),
 reports/top_features.json, графики в reports/figures/.
 """
 from __future__ import annotations
