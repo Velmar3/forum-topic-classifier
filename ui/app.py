@@ -127,9 +127,10 @@ with tab_batch:
                     "Раздел": [r["label_ru"] for r in res],
                     "Уверенность": [round(r["confidence"], 3) for r in res],
                 }), hide_index=True, width="stretch", column_config={
-                    "Сообщение": st.column_config.TextColumn(width="large"),
-                    "Раздел": st.column_config.TextColumn(width="medium"),
-                    "Уверенность": st.column_config.NumberColumn(width="small", format="%.2f"),
+                    # ширина колонок в пикселях подобрана под ширину страницы, чтобы таблица не прокручивалась
+                    "Сообщение": st.column_config.TextColumn(width=380),
+                    "Раздел": st.column_config.TextColumn(width=210),
+                    "Уверенность": st.column_config.NumberColumn(width=110, format="%.2f"),
                 })
             elif code is None:
                 st.error(f"Нет связи с API: {res}")
