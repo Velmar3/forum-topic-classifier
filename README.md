@@ -46,18 +46,15 @@ ru.stackoverflow.com (2010–2022) с тегами. Раздел вопроса 
 │   ├── build_dataset.py     формирование рабочей выборки из исходного датасета
 │   ├── prepare_data.py      предобработка, разбиение, EDA, паспорт датасета
 │   ├── experiments.py       сравнение моделей и подбор гиперпараметров (валидация)
+│   ├── plot_experiments.py  график сравнения моделей по журналу экспериментов
 │   ├── train.py             обучение baseline и основной модели
 │   ├── evaluate.py          оценка на тесте, анализ ошибок, устойчивость, интерпретация
 │   └── benchmark.py         замер производительности API
 ├── data/raw/                исходный датасет (SHA-256 в паспорте)
 ├── data/processed/          train / val / test (создаются prepare_data.py; 70/15/15, seed=42)
 ├── models/                  артефакты модели (model.joblib создаётся train.py), model_meta.json
-├── reports/                 метрики, журнал экспериментов, графики, скриншоты
+├── reports/                 метрики, журнал экспериментов, графики
 ├── tests/                   модульные тесты и тесты API (pytest)
-├── docs/note/               исходники пояснительной записки и сборщик .docx (make.sh)
-├── docs/diagrams/           диаграммы и схемы: исходники diagrams.net (.drawio) и экспорт .png/.svg
-├── docs/graphics/           графический материал (листы А4 с основной надписью)
-├── docs/presentation/       сборщик презентации (.pptx)
 ├── Dockerfile, docker-compose.yml
 └── .github/workflows/ci.yml CI: тесты + сборка и проверка Docker-образа
 ```
@@ -125,10 +122,8 @@ curl -X POST http://localhost:8000/predict \
 
 ## Воспроизводимость
 
-* фиксированный `random_state = 42` для разбиения и моделей;
+* фиксированный `random_state = 42` для подвыборки и разбиения данных;
 * контрольная сумма исходных данных и модели — `models/model_meta.json`, `reports/dataset_passport.md`;
 * все запуски экспериментов — `reports/experiments.csv`;
 * модель обучается при сборке Docker-образа из версионированных данных;
-* графики пояснительной записки строятся скриптами `scripts/prepare_data.py`, `scripts/plot_experiments.py` и `scripts/evaluate.py` (каталог `reports/figures`);
-* все рисунки пояснительной записки (кроме графической части) в порядке их следования можно построить в Google Colab блокнотом `notebooks/figures.ipynb` (Файл → Загрузить блокнот → «Выполнить все»); диаграммы редактируются в app.diagrams.net (файлы `docs/diagrams/*.drawio`);
-* скриншоты интерфейса — `python scripts/screenshots.py` при запущенных API и интерфейсе.
+* графики (EDA, сравнение моделей, матрица ошибок и др.) строятся скриптами `scripts/prepare_data.py`, `scripts/plot_experiments.py` и `scripts/evaluate.py` в каталог `reports/figures`.
